@@ -61,20 +61,11 @@ chmod +x /tmp/dl1.sh
 echo "queued: $(wc -l < "$DL") objects"
 xargs -a "$DL" -d '\n' -P 6 -n 1 /tmp/dl1.sh || true
 
-# Fonts: the build changes font file names, and the Pages deployment may not serve them.
-B="https://efootball-elite-preview.pages.dev"
+# Fonts: index.html is the source of truth, so fetch any font it references that is not in the repo.
 fonts_refd() { grep -o 'fonts/[A-Za-z0-9._-]*\.woff2' index.html | sort -u; }
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  [ -s "$f" ] && continue
-  mkdir -p "$(dirname "$f")"
-  curl -fsS -m 120 --retry 2 -o "$f" "$B/$f" || rm -f "$f"
-  if [ -s "$f" ] && [ -z "$(head -c 4 "$f" | tr -d '\0' | grep -o 'wOF')" ]; then rm -f "$f"; fi
-done <<< "$(fonts_refd)"
-
 missing="$(fonts_refd | while IFS= read -r f; do [ -s "$f" ] || echo "$f"; done)"
 if [ -n "$missing" ]; then
-  echo "fonts not on the deployment, fetching from Google: $(echo "$missing" | tr '\n' ' ')"
+  echo "fonts missing from the repo, fetching from Google: $(echo "$missing" | tr '\n' ' ')"
   for fam in $(grep -o "font-family:[^;}]*" index.html | sed "s/font-family://; s/[\"' ]//g" | sort -u); do
     css=$(curl -sS -m 60 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" "https://fonts.googleapis.com/css2?family=${fam// /+}:wght@200..1000&display=swap" 2>/dev/null || true)
     echo "$css" | grep -o 'https://[^)]*\.woff2' | sort -u | while IFS= read -r u; do
@@ -84,6 +75,9 @@ if [ -n "$missing" ]; then
     done
   done
 fi
+for f in $(fonts_refd); do
+  [ -s "$f" ] || echo "font still missing: $f"
+done
 
 grep -q 'install.js' index.html || sed -i 's#</body>#<script src="install.js" defer></script></body>#' index.html
 
