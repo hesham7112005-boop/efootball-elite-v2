@@ -191,7 +191,7 @@ try{(function(){function eeR(){var m=/#(pstats|players)\b/.exec(location.hash||"
     });
   }catch(e){}
 })();
-</script><meta name="ee-build" content="v178"><script>
+</script><meta name="ee-build" content="v179"><script>
 /* ee-build-guard v1: when a new build lands, purge the SW caches and force a worker update */
 (function(){try{
   var m=document.querySelector('meta[name="ee-build"]');if(!m)return;var v=m.content;
@@ -684,8 +684,8 @@ body:not(.fy-on) #nav-fy{display:none!important}
 
 .nsc-say.sm{font-size:12px;margin-top:7px;line-height:1.7}
 
-@font-face{font-family:'PlexNews';src:url('/fonts/plexnews-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:'PlexNews';src:url('/fonts/plexnews-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'PlexNews';src:url('fonts/plexnews-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'PlexNews';src:url('fonts/plexnews-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 .nsc{font-family:'PlexNews',"SF Arabic","Geeza Pro","Segoe UI",sans-serif}
 .nsc-head{font-weight:700;letter-spacing:0}
 .nsc-go{font-weight:700}
@@ -775,7 +775,7 @@ body:not(.fy-on) #nav-fy{display:none!important}
 #lg-opp .op-empty .op-go{margin-top:14px}
 #lg-opp .op-more{width:100%;min-height:42px;border-radius:13px;border:1px solid #4d3912;background:#160f07;color:#cdb98a;font:700 13px inherit;cursor:pointer;margin:2px 0 0}
 @media(max-width:360px){#lg-opp .op-strip b{font-size:15px}#lg-opp .op-timer{font-size:34px}}
-</style><style id="rdx">@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/readex-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC}html body,html body *:not(svg):not(svg *){font-family:'Readex Pro',Cairo,Tajawal,system-ui,sans-serif!important}</style><style id="lgcss">
+</style><style id="rdx">@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/readex-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC}html body,html body *:not(svg):not(svg *){font-family:'Readex Pro',Cairo,Tajawal,system-ui,sans-serif!important}</style><style id="lgcss">
 #admin #login{max-width:420px;margin:18px auto 22px;padding:18px 16px 16px;border-radius:20px;background:linear-gradient(165deg,#1d1509,#0d0906 70%);border:1px solid rgba(255,213,74,.28);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,213,74,.10)}
 #admin #login .lg-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:#ffd54a;margin:0 0 14px}
 #admin #login .lg-h:before{content:"";width:6px;height:6px;border-radius:50%;background:#ffd54a;box-shadow:0 0 8px rgba(255,213,74,.8)}
@@ -1931,7 +1931,7 @@ if(k==="rank"){showTab("lg-rank");return}
 if(k==="login"){var a=document.querySelector('nav a[data-p="account"]');window.__lgFD=1;window.__lgGo=1;try{if(a)a.click()}finally{window.__lgGo=0}return}
 if(k==="go"){var ph=(document.getElementById("lg-sp")||{}).value||"",cd=(document.getElementById("lg-sc")||{}).value||"";ph=window.__np(ph)||ph.replace(/[^0-9]/g,"");if(ph.length<8)return msg("lg-m2","اكتب رقم التليفون صح.",1);if(cd.length<4||cd.length>20)return msg("lg-m2","اكتب كود Elite ID (4 حروف أو أرقام على الأقل).",1);x.disabled=true;msg("lg-m2","جاري الارسال...");fetch(URL_+"/rest/v1/rpc/lg_signup_code",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_phone:ph,p_code:cd})}).then(function(r){return r.json()}).then(function(d){x.disabled=false;if(d&&d.ok){var c=document.getElementById("lg-sc");if(c)c.value="";var bb=document.getElementById("lg-sbody");if(bb)bb.innerHTML='<div class="lgmsg" style="display:block">انت مسجل في الديفجن.</div>';try{refresh()}catch(e){}return}var er=d&&d.error,m="تعذر الاشتراك، جرّب تاني.";if(er==="no_eid")m="مفيش Elite ID بالرقم ده. لازم تعمل Elite ID الأول وتستنى موافقة الأدمن.";else if(er==="pending_eid")m="حساب Elite ID بتاعك لسه مستني موافقة الأدمن.";else if(er==="bad")m="الرقم أو الكود غلط. باقي "+(d.left||0)+" محاولات.";else if(er==="locked")m="محاولات كتير غلط. جرّب تاني بعد "+(d.mins||15)+" دقيقة.";else if(er==="phone")m="الرقم ده مسجل في الديفجن قبل كده.";else if(er==="name")m="الاسم ده مسجل في الديفجن قبل كده.";else if(er==="phone_fmt")m="اكتب رقم تليفون صح.";else if(er==="code_rule")m="اكتب كود Elite ID (4 حروف أو أرقام على الأقل).";msg("lg-m2",m,1)}).catch(function(){x.disabled=false;msg("lg-m2","تعذر الاشتراك، جرّب تاني.",1)})}})}
 function showTab(id){if(id==="lg-sign")try{renderSign()}catch(e){}["lg-adm","lg-rank","lg-rec","lg-latest","lg-sign","lg-opp","lg-mine"].forEach(function(x){var e=document.getElementById(x);if(e)e.classList.toggle("hid",x!==id)});document.querySelectorAll("#lg-segs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lgt")===id)});if(window.__dnoteSync)window.__dnoteSync()}
-function load(){return Promise.all([pub("lg_ranking"),pub("lg_latest"),pub("lg_adjust_public").catch(function(){return[]})]).then(function(a){D={rk:a[0]||[],lt:a[1]||[],ad:a[2]||[]};draw()}).catch(function(){var r=document.getElementById("lg-rk");if(r)r.innerHTML='<div class="lge">تعذر التحميل، جرّب تاني.</div>'})}
+function divSnap(){return fetch("/api/snap/division",{cache:"no-store"}).then(function(r){if(!r||!r.ok)throw new Error("snap "+((r&&r.status)||0));return r.json()}).then(function(j){if(!j||!Array.isArray(j.rk))throw new Error("bad snap");return{rk:j.rk,lt:j.lt||[],ad:j.ad||[]}})} function load(){return divSnap().catch(function(){return Promise.all([pub("lg_ranking"),pub("lg_latest"),pub("lg_adjust_public").catch(function(){return[]})]).then(function(a){return{rk:a[0]||[],lt:a[1]||[],ad:a[2]||[]}})}).then(function(o){D=o;draw()}).catch(function(){var r=document.getElementById("lg-rk");if(r)r.innerHTML='<div class="lge">تعذر التحميل، جرّب تاني.</div>'})}
 function tag(p,all){var d=all.filter(function(x){return x.name===p.name}).length>1;return E(p.name)+(d&&p.tail?' <small style="color:#a8956a">('+E(p.tail)+')</small>':"")}
 function draw(){if(!D)return;var q=((document.getElementById("lg-q")||{}).value||"").trim().toLowerCase();
 var rows=D.rk.map(function(p,i){return{p:p,i:i+1}}).filter(function(x){return !q||x.p.name.toLowerCase().indexOf(q)>-1});
