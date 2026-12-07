@@ -61,6 +61,8 @@ chmod +x /tmp/dl1.sh
 echo "queued: $(wc -l < "$DL") objects"
 xargs -a "$DL" -d '\n' -P 6 -n 1 /tmp/dl1.sh || true
 
+grep -q 'install.js' index.html || sed -i 's#</body>#<script src="install.js" defer></script></body>#' index.html
+
 # Point the site at the local copies.
 sed -i 's#URL_+"/storage/v1/object/public/photos/"#"img/photos/"#g' index.html
 sed -i 's#"https://sfqwvdmorvgjelnjnmvp.supabase.co/storage/v1/object/public/photos/"#"img/photos/"#g' index.html
