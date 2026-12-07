@@ -81,6 +81,7 @@ done
 
 grep -q 'install.js' index.html || sed -i 's#</body>#<script src="install.js" defer></script></body>#' index.html
 
+sed -i "s#efootball-elite-d1w.pages.dev#hesham7112005-boop.github.io/efootball-elite-v2#g" index.html
 # Point the site at the local copies.
 sed -i 's#URL_+"/storage/v1/object/public/photos/"#"img/photos/"#g' index.html
 sed -i 's#"https://sfqwvdmorvgjelnjnmvp.supabase.co/storage/v1/object/public/photos/"#"img/photos/"#g' index.html
