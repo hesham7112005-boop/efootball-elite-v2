@@ -59,6 +59,10 @@ jobs:
           open('sw.js','w',encoding='utf-8').write(s)
           print('patched ok')
           PY
+      - name: Mirror site images into the repo
+        run: bash mirror.sh; bash mirror.sh
+      - name: Commit mirrored images
+        run: |
           touch .nojekyll
           sed -i 's|/fonts/|fonts/|g' index.html
           git config user.name "site-sync"
