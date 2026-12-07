@@ -8,66 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Sync build from pages.dev
+
+      - name: Mirror images and fonts into the repo
+        run: bash mirror.sh
+
+      - name: Commit the mirrored files
         run: |
           set -u
-          B="https://efootball-elite-preview.pages.dev"
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-          FILES="/awards2/b_boot.webp /awards2/b_debut.webp /awards2/b_giant.webp /awards2/b_glove.webp /awards2/b_goat.webp /awards2/b_statsking.webp /awards2/b_streak.webp /awards2/best.webp /awards2/boot.webp /awards2/debut.webp /awards2/giant.webp /awards2/glove.webp /awards2/goat.webp /awards2/rising.webp /awards2/stats.webp /awards2/statsking.webp /awards2/streak.webp /bg-elite.jpg /covers5/account.jpg /covers5/admin-bg.jpg /covers5/admin.jpg /covers5/archive.jpg /covers5/boost.jpg /covers5/champions.jpg /covers5/development.jpg /covers5/division.jpg /covers5/eawards.jpg /covers5/elite-bg.jpg /covers5/elite.jpg /covers5/fantasy.jpg /covers5/news.jpg /covers5/players.jpg /covers5/pstats.jpg /covers5/quick.jpg /covers5/store.jpg /covers5/tournaments-bg.jpg /covers5/tournaments.jpg /fonts/plexnews-600.woff2 /fonts/plexnews-700.woff2 /fonts/readex-ar.woff2 /icon-192.png /icon-512.png /leagues/detail/bg.webp /leagues/detail/chev.webp /leagues/detail/crest-de.webp /leagues/detail/crest-en.webp /leagues/detail/crest-es.webp /leagues/detail/crest-fr.webp /leagues/detail/crest-it.webp /leagues/detail/crest-nl.webp /leagues/detail/crest-pt.webp /leagues/detail/crest-tr.webp /leagues/detail/de-ban.webp /leagues/detail/en-ban.webp /leagues/detail/es-ban.webp /leagues/detail/es-tile.webp /leagues/detail/es-tileon.webp /leagues/detail/es-wa.webp /leagues/detail/fr-ban.webp /leagues/detail/fr-tile.webp /leagues/detail/fr-tileon.webp /leagues/detail/fr-wa.webp /leagues/detail/ic-admin.webp /leagues/detail/ic-players.webp /leagues/detail/ic-results.webp /leagues/detail/ic-rounds.webp /leagues/detail/ic-rules.webp /leagues/detail/ic-stats.webp /leagues/detail/ic-table.webp /leagues/detail/it-ban.webp /leagues/detail/it-tile.webp /leagues/detail/it-tileon.webp /leagues/detail/it-wa.webp /leagues/detail/nl-ban.webp /leagues/detail/nl-tile.webp /leagues/detail/nl-tileon.webp /leagues/detail/nl-wa.webp /leagues/detail/pt-ban.webp /leagues/detail/pt-tile.webp /leagues/detail/pt-tileon.webp /leagues/detail/pt-wa.webp /leagues/detail/tr-ban.webp /leagues/detail/tr-tile.webp /leagues/detail/tr-tileon.webp /leagues/detail/tr-wa.webp /leagues/detail/trophy.webp /leagues/detail/ucl-ban.webp /lg-snapshot.json /logo.jpg /logos/de.svg /logos/en.svg /logos/es.svg /logos/fr.svg /logos/it.svg /logos/nl.png /logos/pt.svg /logos/tr.svg /manifest.webmanifest /pos/all.webp /pos/att.webp /pos/def.webp /pos/gk.webp /pos/mid.webp /sw.js /trio-avengers-thumb.jpg"
-          for p in $FILES; do
-            mkdir -p "$(dirname ".$p")"
-            curl -fsS -A "$UA" --retry 4 --retry-delay 3 --retry-all-errors --max-time 120 -o ".$p" "$B$p" || true
-            sleep 0.4
-          done
-          for p in $FILES; do
-            if [ ! -s ".$p" ]; then
-              echo "EMPTY first pass: $p"
-              sleep 3
-              curl -fsS -A "$UA" --retry 6 --retry-delay 5 --retry-all-errors --max-time 180 -o ".$p" "$B$p" || true
-            fi
-          done
-          for u in "$B/index.html" "$B/?cb=1" "https://efootball-elite-d1w.pages.dev/index.html" "https://efootball-elite-d1w.pages.dev/?cb=1"; do
-            code=$(curl -sS -A "$UA" -L --retry 3 --retry-delay 3 --retry-all-errors --max-time 180 -o index.html -w '%{http_code}' "$u" || echo ERR)
-            echo "index try $u -> $code size=$(wc -c < index.html)"
-            [ -s index.html ] && break
-            sleep 3
-          done
-          if [ ! -s index.html ]; then
-            echo "curl failed, trying wget"
-            wget -q -U "$UA" -O index.html "$B/" || true
-            echo "wget size=$(wc -c < index.html)"
-          fi
-          test -s index.html || { echo "index.html could not be fetched"; exit 1; }
-          python3 - <<'PY'
-          import json
-          h=open('index.html',encoding='utf-8').read()
-          h=h.replace('"/heic2any.min.js"','"heic2any.min.js"')
-          h=h.replace('"/lg-snapshot.json"','"lg-snapshot.json"')
-          h=h.replace('"/trio-avengers-thumb.jpg"','"trio-avengers-thumb.jpg"')
-          h=h.replace('https://efootball-elite-d1w.pages.dev','https://hesham7112005-boop.github.io/efootball-elite-v2')
-          open('index.html','w',encoding='utf-8').write(h)
-          m=json.load(open('manifest.webmanifest',encoding='utf-8'))
-          m['start_url']='./'
-          m['scope']='./'
-          m['icons']=[i for i in m.get('icons',[]) if 'maskable' not in (i.get('purpose') or '')]
-          json.dump(m,open('manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False)
-          s=open('sw.js',encoding='utf-8').read()
-          old='u.pathname==="/"||u.pathname==="/index.html"'
-          if old in s:
-              s=s.replace('var C="','var B=(self.registration&&self.registration.scope)?new URL(self.registration.scope).pathname:"/";var C="',1)
-              s=s.replace(old,'u.pathname===B||u.pathname===B+"index.html"')
-          open('sw.js','w',encoding='utf-8').write(s)
-          print('patched ok')
-          PY
-      - name: Mirror site images into the repo
-        run: bash mirror.sh; bash mirror.sh
-      - name: Commit mirrored images
-        run: |
           touch .nojekyll
-          sed -i 's|/fonts/|fonts/|g' index.html
           git config user.name "site-sync"
           git config user.email "site-sync@users.noreply.github.com"
           git add -A
-          git commit -m "Sync site build from pages.dev" || echo "no changes to commit"
+          git commit -m "Mirror images and fonts" || echo "no changes to commit"
           git pull --rebase --autostash origin main || true
           git push
