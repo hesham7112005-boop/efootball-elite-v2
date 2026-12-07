@@ -22,6 +22,37 @@
     return /^(photos|lg-shots)\//.test(r) ? SB + "/public/" + r : null;
   }
 
+
+  /* The app sometimes assigns the signed Supabase URL straight to <img>.src, and the
+     request leaves before the observer below can swap it. Rewrite at assignment time. */
+  try {
+    var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    if (d && d.set && d.get) {
+      Object.defineProperty(HTMLImageElement.prototype, "src", {
+        configurable: true,
+        enumerable: d.enumerable,
+        get: function () { return d.get.call(this); },
+        set: function (v) {
+          var s = v == null ? "" : String(v);
+          var l = fy(s) || pub(s);
+          if (!l) return d.set.call(this, s);
+          try {
+            if (!this.dataset.sb) this.dataset.sb = s;
+            if (!this.dataset.lfs) {
+              this.dataset.lfs = "1";
+              var self = this;
+              this.addEventListener("error", function () {
+                var orig = self.dataset.sb;
+                if (orig && self.dataset.lfs) { self.dataset.lfs = ""; d.set.call(self, orig); }
+              });
+            }
+          } catch (e) {}
+          return d.set.call(this, l);
+        }
+      });
+    }
+  } catch (e) {}
+
   var of = window.fetch;
   if (of) {
     window.fetch = function (a, b) {
