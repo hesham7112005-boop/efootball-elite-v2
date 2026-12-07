@@ -1,0 +1,73 @@
+name: keep-alive
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ping the database projects and the live site
+        id: ping
+        run: |
+          set -u
+          K2="sb_publishable_RICL7E4k5oALfwYdmYTqLQ_Nd1ktltm"
+          SB2="https://sfqwvdmorvgjelnjnmvp.supabase.co"
+          SB1="https://fhdihuqjbjzricyupjyz.supabase.co"
+          SITE="https://hesham7112005-boop.github.io/efootball-elite-v2/"
+          bad=""
+
+          c2=$(curl -sS -m 30 -o /tmp/v2.json -w '%{http_code}' -H "apikey: $K2" -H "Authorization: Bearer $K2" "$SB2/rest/v1/tournaments?select=id&limit=1" || echo ERR)
+          echo "v2 database -> $c2"
+          case "$c2" in 2*) ;; *) bad="$bad v2-database($c2)";; esac
+
+          c1=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "$SB1/rest/v1/" || echo ERR)
+          echo "v1 database -> $c1"
+          case "$c1" in 2*|3*|4*) ;; *) bad="$bad v1-database($c1)";; esac
+
+          cs=$(curl -sS -m 30 -o /tmp/site.html -w '%{http_code}' "$SITE" || echo ERR)
+          echo "live site -> $cs size=$(wc -c < /tmp/site.html 2>/dev/null || echo 0)"
+          case "$cs" in 2*) ;; *) bad="$bad site($cs)";; esac
+
+          echo "bad=$bad"
+          echo "bad=$bad" >> "$GITHUB_OUTPUT"
+          [ -z "$bad" ]
+
+      - name: Open an issue so he is told about it
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          T="الموقع أو قاعدة البيانات مش شغالة"
+          open=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/issues?state=open&per_page=100" | jq '[.[]|select(.title=="'"$T"'")]|length')
+          if [ "$open" != "0" ]; then echo "issue already open"; exit 0; fi
+          B="فحص تلقائي لقى مشكلة في: ${{ steps.ping.outputs.bad }}
+          الوقت: $(date -u '+%Y-%m-%d %H:%M') UTC
+          لو الموقع واقع: افتح https://supabase.com/dashboard وشوف المشروع sfqwvdmorvgjelnjnmvp. لو المشروع متوقف (paused) اضغط Restore project.
+          الحساب اللي عليه المشروع: hesham26112005@gmail.com"
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" \
+            -d "$(jq -nc --arg t "$T" --arg b "$B" '{title:$t,body:$b}')" \
+            "https://api.github.com/repos/${{ github.repository }}/issues" > /dev/null
+          echo "issue opened"
+
+      - name: Weekly heartbeat commit
+        if: success()
+        run: |
+          set -u
+          w=$(date -u +%G-W%V)
+          if [ -f .keepalive ] && grep -qx "$w" .keepalive; then echo "already stamped $w"; exit 0; fi
+          echo "$w" >> .keepalive
+          git config user.name "keep-alive"
+          git config user.email "keep-alive@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "keep-alive $w" || true
+          git push || true
