@@ -9,6 +9,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The site build is frozen to one pinned commit of this repo (no pages.dev).
+      # 28bb160 = the dashboard-first build with Readex Pro / PlexNews fonts.
+      - name: Restore the frozen build
+        run: curl -fsSL "https://raw.githubusercontent.com/hesham7112005-boop/efootball-elite-v2/28bb160/index.html" -o index.html
+
       - name: Mirror images and fonts into the repo
         run: bash mirror.sh
 
