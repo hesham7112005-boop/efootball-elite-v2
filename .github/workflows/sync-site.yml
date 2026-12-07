@@ -17,24 +17,26 @@ jobs:
             mkdir -p "$(dirname ".$p")"
             if curl -fsS --max-time 90 -o ".$p" "$B$p"; then :; else echo "MISSING $p"; fi
           done
-          convert icon-512.png -resize 410x410 -background '#0c0a09' -gravity center -extent 512x512 icon-maskable-512.png
           python3 - <<'PY'
+          import json
           h=open('index.html',encoding='utf-8').read()
           h=h.replace('"/heic2any.min.js"','"heic2any.min.js"')
           h=h.replace('"/lg-snapshot.json"','"lg-snapshot.json"')
           h=h.replace('"/trio-avengers-thumb.jpg"','"trio-avengers-thumb.jpg"')
           h=h.replace('https://efootball-elite-d1w.pages.dev','https://hesham7112005-boop.github.io/efootball-elite-v2')
           open('index.html','w',encoding='utf-8').write(h)
-          m=open('manifest.webmanifest',encoding='utf-8').read()
-          m=m.replace('"start_url": "/"','"start_url": "./"').replace('"scope": "/"','"scope": "./"')
-          open('manifest.webmanifest','w',encoding='utf-8').write(m)
+          m=json.load(open('manifest.webmanifest',encoding='utf-8'))
+          m['start_url']='./'
+          m['scope']='./'
+          m['icons']=[i for i in m.get('icons',[]) if 'maskable' not in (i.get('purpose') or '')]
+          json.dump(m,open('manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False)
           s=open('sw.js',encoding='utf-8').read()
           old='u.pathname==="/"||u.pathname==="/index.html"'
           if old in s:
               s=s.replace('var C="','var B=(self.registration&&self.registration.scope)?new URL(self.registration.scope).pathname:"/";var C="',1)
               s=s.replace(old,'u.pathname===B||u.pathname===B+"index.html"')
           open('sw.js','w',encoding='utf-8').write(s)
-          print('patched')
+          print('patched ok')
           PY
           touch .nojekyll
           git config user.name "site-sync"
