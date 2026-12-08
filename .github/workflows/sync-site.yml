@@ -17,6 +17,12 @@ jobs:
       - name: Mirror images and fonts into the repo
         run: bash mirror.sh
 
+      # Shrinks the inline CSS and JS in place. Same markup, same order, same tags.
+      - name: Minify the inline CSS and JS
+        run: |
+          npm install --no-save --no-audit --no-fund terser
+          node minify-inline.js index.html
+
       - name: Commit the mirrored files
         run: |
           set -u
