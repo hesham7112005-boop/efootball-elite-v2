@@ -91,3 +91,25 @@ grep -q 'local-img.js' index.html || sed -i 's#</body>#<script src="local-img.js
 echo "mirrored: photos=$(find img/photos -type f 2>/dev/null | wc -l) lg=$(find img/lg-shots -type f 2>/dev/null | wc -l) fy=$(find img/fy_photos -type f 2>/dev/null | wc -l)"
 echo "supabase image refs left in index.html: $(grep -o 'object/public/\(photos\|lg-shots\)' index.html | wc -l)"
 echo "local-img tag present: $(grep -c 'local-img.js' index.html)"
+
+# Re-encode the mirrored images as WebP in place, keeping the exact file names the page
+# asks for, and cap oversized dimensions. Files already in WebP are skipped.
+opt_img() {
+  f="$1"
+  [ -s "$f" ] || return 0
+  magic=$(head -c 12 "$f" | tail -c 4 | tr -d '\0')
+  [ "$magic" = "WEBP" ] && return 0
+  tmp="${f}.tmp.webp"
+  if convert "$f" -resize '1600x1600>' -quality 80 -define webp:method=4 "$tmp" >/dev/null 2>&1 && [ -s "$tmp" ]; then
+    mv "$tmp" "$f"
+  else
+    rm -f "$tmp"
+  fi
+}
+export -f opt_img
+if command -v convert >/dev/null 2>&1; then
+  find img covers5 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' \) -print0 2>/dev/null \
+    | xargs -0 -P 4 -n 1 bash -c 'opt_img "$1"' _
+  [ -f logo.jpg ] && opt_img logo.jpg
+fi
+echo "img size after webp: $(du -sh img 2>/dev/null | cut -f1)"
