@@ -119,3 +119,11 @@ if command -v convert >/dev/null 2>&1; then
   [ -f logo.jpg ] && opt_img logo.jpg
 fi
 echo "img size after webp: $(du -sh img 2>/dev/null | cut -f1)"
+
+# Test leftovers and a stray zip used to be in lg-shots-names.txt. They are out of the list now,
+# so drop the copies that were already mirrored.
+for f in "img/lg-shots/t/2955-test.jpg" "img/lg-shots/t/2960-test2.jpg" \
+         "img/lg-shots/t/5038-test.jpg" "img/lg-shots/tsfix-20261203.zip"; do
+  [ -e "$f" ] && rm -f "$f"   # lg-shots test leftovers
+done
+rmdir img/lg-shots/t 2>/dev/null || true
