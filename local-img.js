@@ -59,6 +59,16 @@
       try {
         var u = typeof a === "string" ? a : (a && a.url) || "";
         var m = ((b && b.method) || "GET").toUpperCase();
+        if (m === "POST" && u.indexOf("/object/sign/fy_photos/") >= 0) {
+          var nm = u.split("/object/sign/fy_photos/")[1].split("?")[0];
+          return of.call(this, B + "fy_photos/" + nm, { method: "HEAD", credentials: "omit" }).then(function (r) {
+            if (r && r.ok) {
+              return new Response(JSON.stringify({ signedURL: "/object/sign/fy_photos/" + nm }),
+                { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            return of.call(window, a, b);
+          }).catch(function () { return of.call(window, a, b); });
+        }
         if (m === "GET") {
           var l = fy(u) || pub(u);
           if (l) {
