@@ -42,12 +42,18 @@ if [ -s lg-shots-names.txt ]; then
   done < lg-shots-names.txt
 fi
 
-# fy_photos is a private bucket: sign each object, then download.
-while IFS= read -r n; do
-  [ -z "$n" ] && continue
-  s=$(curl -fsS -m 60 -X POST "$SB/storage/v1/object/sign/fy_photos/$n" "${H[@]}" -d '{"expiresIn":3600}' | jq -r '.signedURL // empty')
-  [ -n "$s" ] && add "$SB/storage/v1$s" "img/fy_photos/$n"
-done <<< "$(list_names fy_photos "")"
+# fy_photos is a private bucket (public=false). It is NOT mirrored: copying its objects into
+# this public repo would publish files that were only ever readable through signed URLs.
+# The page still shows those photos through the signed-URL fallback in local-img.js.
+# Set MIRROR_FY=1 to mirror it again.
+if [ "${MIRROR_FY:-0}" = "1" ]; then
+  # fy_photos is a private bucket: sign each object, then download.
+  while IFS= read -r n; do
+    [ -z "$n" ] && continue
+    s=$(curl -fsS -m 60 -X POST "$SB/storage/v1/object/sign/fy_photos/$n" "${H[@]}" -d '{"expiresIn":3600}' | jq -r '.signedURL // empty')
+    [ -n "$s" ] && add "$SB/storage/v1$s" "img/fy_photos/$n"
+  done <<< "$(list_names fy_photos "")"
+fi
 
 cat > /tmp/dl1.sh <<'SH'
 #!/usr/bin/env bash
