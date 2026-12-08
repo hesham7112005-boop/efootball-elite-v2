@@ -216,7 +216,3 @@ f93c6e41-10ff-4e93-b47d-ecf8f900ea5b.jpg
 fb73e783-832b-4d90-a84d-d22ab15f9c90.jpg
 fe1336c0-9b87-4456-acf1-582c218e043b.jpg
 ff4fcd01-3925-40d3-9319-b9e2eda328c0.png
-t/2955-test.jpg
-t/2960-test2.jpg
-t/5038-test.jpg
-tsfix-20261203.zip
